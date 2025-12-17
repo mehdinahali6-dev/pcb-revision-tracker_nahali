@@ -1,0 +1,15 @@
+import pandas as pd
+import os
+
+def diff_bom_files(folder1, folder2):
+    try:
+        file1 = next(f for f in os.listdir(folder1) if "bom" in f.lower())
+        file2 = next(f for f in os.listdir(folder2) if "bom" in f.lower())
+
+        df1 = pd.read_csv(os.path.join(folder1, file1))
+        df2 = pd.read_csv(os.path.join(folder2, file2))
+
+        diff = pd.concat([df1, df2]).drop_duplicates(keep=False)
+        return diff.to_html(index=False)
+    except:
+        return "<p style='color:red;'>⚠️ BOM diff failed or files not found.</p>"

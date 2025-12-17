@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Your Projects</h2>
+
+<ul>
+  {% for project in projects %}
+    <li>
+      <a href="{{ url_for('project_view', project_id=project[0]) }}">
+        {{ project[1] }}
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+
+<h3>Create New Project</h3>
+<form method="post" action="{{ url_for('create_project') }}">
+  <input type="text" name="project_name" placeholder="Project name" required>
+  <button type="submit">Create Project</button>
+</form>
+{% endblock %}

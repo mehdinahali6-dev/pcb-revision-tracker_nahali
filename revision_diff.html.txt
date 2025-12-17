@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Revision Comparison</h2>
+
+<h3>📋 BOM Differences</h3>
+<div style="overflow-x: auto;">{{ bom_result|safe }}</div>
+
+<h3>🤖 Pick-and-Place Differences</h3>
+<div style="overflow-x: auto;">{{ pnp_result|safe }}</div>
+
+<h3>📄 CAD PDF Diff</h3>
+<div style="overflow-x: auto;">{{ pdf_diff|safe }}</div>
+
+
+<p><a href="{{ url_for('index') }}">⬅ Back to Home</a></p>
+{% endblock %}

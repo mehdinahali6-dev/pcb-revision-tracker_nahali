@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Upload New Revision</h2>
+
+<form method="POST" enctype="multipart/form-data">
+  <label>Revision Note:</label><br>
+  <textarea name="note" required></textarea><br><br>
+
+  <label>Upload BOM File (CSV/XLSX):</label><br>
+  <input type="file" name="bom_file"><br><br>
+
+  <label>Upload PnP File (CSV):</label><br>
+  <input type="file" name="pnp_file"><br><br>
+
+  <label>Upload CAD Export (optional):</label><br>
+  <input type="file" name="cad_file"><br><br>
+
+  <button type="submit">Upload Revision</button>
+</form>
+
+<p><a href="{{ url_for('project_view', project_id=project_id) }}">⬅ Back to Project</a></p>
+{% endblock %}

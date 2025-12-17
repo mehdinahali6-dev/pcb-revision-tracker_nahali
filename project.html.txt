@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Project: {{ project_name }}</h2>
+
+<p><a href="{{ url_for('upload_revision', project_id=project_id) }}">➕ Upload New Revision</a></p>
+
+<h3>Revisions</h3>
+<ul>
+  {% for rev in revisions %}
+    <li>
+      <strong>Revision {{ rev[0] }}</strong> — {{ rev[2] }} — "{{ rev[3] }}"
+      {% if not loop.last %}
+        | <a href="{{ url_for('revision_diff', project_id=project_id, rev1=rev[0], rev2=revisions[loop.index0-1][0]) }}">🔍 Compare with Previous</a>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>
+
+<p><a href="{{ url_for('index') }}">⬅ Back to Home</a></p>
+{% endblock %}

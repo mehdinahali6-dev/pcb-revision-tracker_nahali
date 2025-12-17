@@ -1,0 +1,71 @@
+from flask import Flask, render_template, request, redirect, url_for
+import os
+import difflib
+import fitz  # PyMuPDF
+
+app = Flask(__name__)
+UPLOAD_FOLDER = 'uploads'
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+@app.route('/')
+def index():
+    projects = os.listdir(UPLOAD_FOLDER)
+    return render_template('index.html', projects=projects)
+
+@app.route('/project/<name>')
+def view_project(name):
+    project_path = os.path.join(UPLOAD_FOLDER, name)
+    revisions = sorted(os.listdir(project_path))
+    return render_template('project.html', project=name, revisions=revisions)
+
+@app.route('/project/<name>/upload', methods=['GET', 'POST'])
+def upload_revision(name):
+    project_path = os.path.join(UPLOAD_FOLDER, name)
+    os.makedirs(project_path, exist_ok=True)
+    if request.method == 'POST':
+        revision = request.form['revision']
+        revision_path = os.path.join(project_path, revision)
+        os.makedirs(revision_path, exist_ok=True)
+        for f in request.files.getlist('files'):
+            f.save(os.path.join(revision_path, f.filename))
+        return redirect(url_for('view_project', name=name))
+    return render_template('upload_revision.html', project=name)
+
+@app.route('/project/<name>/diff/<rev1>/<rev2>')
+def revision_diff(name, rev1, rev2):
+    project_path = os.path.join(UPLOAD_FOLDER, name)
+    r1_path = os.path.join(project_path, rev1)
+    r2_path = os.path.join(project_path, rev2)
+
+    def read_file_text(path, filename):
+        try:
+            with open(os.path.join(path, filename), 'r') as f:
+                return f.readlines()
+        except:
+            return []
+
+    def pdf_diff(f1, f2):
+        doc1 = fitz.open(f1)
+        doc2 = fitz.open(f2)
+        return len(doc1) != len(doc2)
+
+    bom_diff = difflib.unified_diff(
+        read_file_text(r1_path, 'BOM.csv'),
+        read_file_text(r2_path, 'BOM.csv'),
+        lineterm=''
+    )
+    pnp_diff = difflib.unified_diff(
+        read_file_text(r1_path, 'PnP.csv'),
+        read_file_text(r2_path, 'PnP.csv'),
+        lineterm=''
+    )
+
+    cad1 = os.path.join(r1_path, 'CAD.pdf')
+    cad2 = os.path.join(r2_path, 'CAD.pdf')
+    cad_changed = os.path.exists(cad1) and os.path.exists(cad2) and pdf_diff(cad1, cad2)
+
+    return render_template('revision_diff.html', project=name, rev1=rev1, rev2=rev2,
+                           bom_diff=list(bom_diff), pnp_diff=list(pnp_diff), cad_changed=cad_changed)
+
+if __name__ == '__main__':
+    app.run(debug=True)

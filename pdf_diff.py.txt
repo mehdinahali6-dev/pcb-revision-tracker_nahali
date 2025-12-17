@@ -1,0 +1,29 @@
+import os
+import difflib
+import fitz  # PyMuPDF
+
+def extract_text_from_pdf(path):
+    try:
+        doc = fitz.open(path)
+        text = ""
+        for page in doc:
+            text += page.get_text()
+        return text
+    except:
+        return ""
+
+def generate_pdf_diff(folder1, folder2):
+    try:
+        file1 = next(f for f in os.listdir(folder1) if f.lower().endswith(".pdf"))
+        file2 = next(f for f in os.listdir(folder2) if f.lower().endswith(".pdf"))
+
+        text1 = extract_text_from_pdf(os.path.join(folder1, file1))
+        text2 = extract_text_from_pdf(os.path.join(folder2, file2))
+
+        diff = difflib.HtmlDiff().make_table(
+            text1.splitlines(), text2.splitlines(),
+            fromdesc="Revision 1 PDF", todesc="Revision 2 PDF"
+        )
+        return diff
+    except:
+        return "<p style='color:red;'>⚠️ PDF diff failed or PDFs not found.</p>"
